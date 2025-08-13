@@ -1,0 +1,37 @@
+services:
+  app:
+    build: ./
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./src:/usr/src/app/src
+    command: npm run start:dev
+    environment:
+      - PORT=${PORT}
+      - DATABASE_URL=postgresql://postgres:123456@project-db:5432/postgres
+    depends_on:
+          - project-db
+
+  project-db:
+    container_name: project-db
+    image: postgres:16.3
+    volumes:
+      - ./postgres:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_PASSWORD=123456
+    restart: always
+    ports:
+      - "5432:5432"
+
+  pgAdmin:
+    depends_on:
+      - project-db
+    image: dpage/pgadmin4:8.6
+    volumes:
+      - ./pgadmin:/var/lib/pgadmin
+    ports:
+      - "8080:80"
+    environment:
+      - PGADMIN_DEFAULT_PASSWORD=123456
+      - PGADMIN_DEFAULT_EMAIL=superman@google.com
+    restart: always
